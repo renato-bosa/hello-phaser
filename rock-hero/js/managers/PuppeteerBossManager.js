@@ -166,7 +166,7 @@ class PuppeteerBossManager {
 
         this._flashHand(hand,
             aimed ? cfg.HAND_AIMED_LAUNCH_TINT : cfg.HAND_RANDOM_LAUNCH_TINT,
-            cfg.HAND_LAUNCH_FLASH_MS, cfg.HAND_LAUNCH_FLASH_OPACITY);
+            cfg.HAND_LAUNCH_FLASH_MS, cfg.HAND_LAUNCH_FLASH_OPACITY, true);
 
         this.scene.tweens.add({
             targets: sprite,
@@ -385,35 +385,43 @@ class PuppeteerBossManager {
 
     _prepareHandTexture() {
         const textures = this.scene.textures;
-        if (textures.exists('puppeteer-hand')) {
+        if (textures.exists('puppeteer-hand') && textures.exists('puppeteer-hand-throw')) {
             this.stringAnchors = textures.get('puppeteer-hand').customData.stringAnchors;
             return;
         }
 
+        // mao-2frames.png: frame 0 = pose normal (com marcadores dos fios),
+        // frame 1 = pose do lançamento. Cada frame vira uma textura limpa 32×32.
         const source = textures.get('puppeteer-hand-markers').getSourceImage();
-        const texture = textures.createCanvas('puppeteer-hand', source.width, source.height);
-        const ctx = texture.context;
-        ctx.drawImage(source, 0, 0);
-        const pixels = ctx.getImageData(0, 0, source.width, source.height);
+        const frameW = 32;
+        const frameH = 32;
         const marker = GC.PUPPETEER_BOSS.HAND_STRING_MARKER_COLOR;
+
+        const idle = textures.createCanvas('puppeteer-hand', frameW, frameH);
+        idle.context.drawImage(source, 0, 0, frameW, frameH, 0, 0, frameW, frameH);
+        const pixels = idle.context.getImageData(0, 0, frameW, frameH);
         const anchors = [];
-        for (let y = 0; y < source.height; y++) {
-            for (let x = 0; x < source.width; x++) {
-                const offset = (y * source.width + x) * 4;
+        for (let y = 0; y < frameH; y++) {
+            for (let x = 0; x < frameW; x++) {
+                const offset = (y * frameW + x) * 4;
                 const color = (pixels.data[offset] << 16) |
                     (pixels.data[offset + 1] << 8) | pixels.data[offset + 2];
                 if (!pixels.data[offset + 3] || color !== marker) continue;
                 // No original, cada fio ia do dedo até a borda inferior do sprite.
-                anchors.push({ x: x + 0.5, y: y + 0.5, length: source.height - y });
+                anchors.push({ x: x + 0.5, y: y + 0.5, length: frameH - y });
                 pixels.data[offset + 3] = 0;
             }
         }
-        ctx.putImageData(pixels, 0, 0);
-        texture.refresh();
-        texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-        // A textura limpa e os pontos são reutilizados nas próximas entradas.
-        texture.customData.stringAnchors = anchors;
+        idle.context.putImageData(pixels, 0, 0);
+        idle.refresh();
+        idle.setFilter(Phaser.Textures.FilterMode.NEAREST);
+        idle.customData.stringAnchors = anchors;
         this.stringAnchors = anchors;
+
+        const throwTex = textures.createCanvas('puppeteer-hand-throw', frameW, frameH);
+        throwTex.context.drawImage(source, 0, frameH, frameW, frameH, 0, 0, frameW, frameH);
+        throwTex.refresh();
+        throwTex.setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
 
     _drawHandStrings() {
@@ -468,14 +476,14 @@ class PuppeteerBossManager {
         return (r << 16) | (g << 8) | b;
     }
 
-    _getHandFlashTexture(color, opacity) {
+    _getHandFlashTexture(color, opacity, baseKey = 'puppeteer-hand') {
         const textures = this.scene.textures;
-        const key = `puppeteer-hand-flash-${color}-${opacity}`;
+        const key = `${baseKey}-flash-${color}-${opacity}`;
         if (textures.exists(key)) return key;
 
         // Mistura a cor sobre a mão sem reduzir sua opacidade nem apagar seus
-        // detalhes. As duas variações são geradas uma vez e ficam em cache.
-        const source = textures.get('puppeteer-hand').getSourceImage();
+        // detalhes. As variações são geradas uma vez e ficam em cache.
+        const source = textures.get(baseKey).getSourceImage();
         const texture = textures.createCanvas(key, source.width, source.height);
         const ctx = texture.context;
         ctx.drawImage(source, 0, 0);
@@ -495,20 +503,28 @@ class PuppeteerBossManager {
         return key;
     }
 
-    _flashHand(hand, color, duration, opacity = 1) {
+    /**
+     * @param {boolean} useThrowFrame  true = frame 2 (pose de lançamento) durante a piscada
+     */
+    _flashHand(hand, color, duration, opacity = 1, useThrowFrame = false) {
         const flashId = (hand.flashId || 0) + 1;
         hand.flashId = flashId;
+        const baseKey = useThrowFrame ? 'puppeteer-hand-throw' : 'puppeteer-hand';
+        const displayW = hand.sprite.displayWidth;
+        const displayH = hand.sprite.displayHeight;
         if (opacity < 1) {
-            hand.sprite.setTexture(this._getHandFlashTexture(color, opacity));
+            hand.sprite.setTexture(this._getHandFlashTexture(color, opacity, baseKey));
             hand.sprite.clearTint();
         } else {
-            hand.sprite.setTexture('puppeteer-hand');
+            hand.sprite.setTexture(baseKey);
             hand.sprite.setTintFill(color);
         }
+        hand.sprite.setDisplaySize(displayW, displayH);
         this.scene.time.delayedCall(duration, () => {
             // Uma piscada antiga não deve apagar uma mais recente ou a cor de derrota.
             if (hand.alive && hand.sprite.active && hand.flashId === flashId) {
                 hand.sprite.setTexture('puppeteer-hand');
+                hand.sprite.setDisplaySize(displayW, displayH);
                 hand.sprite.clearTint();
             }
         });
@@ -533,7 +549,10 @@ class PuppeteerBossManager {
         hand.alive = false;
         hand.sway.stop();
         sprite.body.enable = false;
+        const displayW = sprite.displayWidth;
+        const displayH = sprite.displayHeight;
         sprite.setTexture('puppeteer-hand');
+        sprite.setDisplaySize(displayW, displayH);
         sprite.setTint(cfg.HAND_DEFEATED_TINT);
 
         scene.effectsManager.createEnemyPopBurst(sprite.x, sprite.y, 1.5);

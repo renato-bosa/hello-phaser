@@ -208,7 +208,7 @@ const GameConfig = {
                     key: 'guitarrista-showcase',
                     file: 'assets/spritesheets/Guitarrista-parado-2-animado3-6fps.png',
                     frameWidth: 32, frameHeight: 32,
-                    startFrame: 0, endFrame: 5,
+                    startFrame: 0, endFrame: 12, // 13 frames; as três últimas células do grid estão vazias.
                     frameRate: 6
                 },
                 walk: {

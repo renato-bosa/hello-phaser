@@ -3,11 +3,25 @@
  * 
  * Exibida quando o jogador completa todas as fases de um mundo
  * e resgata um novo integrante da banda.
+ * Usa 1280×704 nesta cena e restaura a resolução base ao sair.
  */
 
 class WorldCompleteScene extends Phaser.Scene {
     constructor() {
         super({ key: 'WorldCompleteScene' });
+    }
+
+    /** Escala o layout original de 640×352, incluindo fontes e efeitos. */
+    u(n) {
+        return n * (this.uiScale || 1);
+    }
+
+    font(px) {
+        return `${this.u(px)}px`;
+    }
+
+    restoreGameResolution() {
+        GameConfig.UI_RESOLUTION.restore(this);
     }
 
     init(data) {
@@ -40,6 +54,9 @@ class WorldCompleteScene extends Phaser.Scene {
     }
 
     create() {
+        GameConfig.UI_RESOLUTION.apply(this);
+        this.events.once('shutdown', this.restoreGameResolution, this);
+
         const { width, height } = this.cameras.main;
         const centerX = width / 2;
         const centerY = height / 2;
@@ -113,7 +130,7 @@ class WorldCompleteScene extends Phaser.Scene {
         for (let i = 0; i < 50; i++) {
             const x = Phaser.Math.Between(0, width);
             const y = Phaser.Math.Between(0, height);
-            const size = Phaser.Math.Between(1, 3);
+            const size = this.u(Phaser.Math.Between(1, 3));
             const alpha = Phaser.Math.FloatBetween(0.3, 0.8);
             
             const star = this.add.circle(x, y, size, 0xffffff, alpha);
@@ -135,16 +152,16 @@ class WorldCompleteScene extends Phaser.Scene {
         
         for (let i = 0; i < 30; i++) {
             const x = Phaser.Math.Between(0, width);
-            const y = Phaser.Math.Between(-50, -10);
+            const y = this.u(Phaser.Math.Between(-50, -10));
             const color = Phaser.Math.RND.pick(colors);
             
-            const confetti = this.add.rectangle(x, y, 8, 12, color);
+            const confetti = this.add.rectangle(x, y, this.u(8), this.u(12), color);
             confetti.setRotation(Phaser.Math.FloatBetween(0, Math.PI * 2));
             
             // Animação de queda
             this.tweens.add({
                 targets: confetti,
-                y: height + 50,
+                y: height + this.u(50),
                 rotation: confetti.rotation + Phaser.Math.FloatBetween(2, 6),
                 duration: Phaser.Math.Between(3000, 6000),
                 delay: Phaser.Math.Between(0, 2000),
@@ -160,11 +177,11 @@ class WorldCompleteScene extends Phaser.Scene {
         const titleY = height * 0.08;
         const titleText = this.add.text(centerX, titleY, `🎉 ${this.worldData.name.toUpperCase()} COMPLETO! 🎉`, {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '24px',
+            fontSize: this.font(24),
             color: '#ffd700',
             align: 'center',
             stroke: '#000000',
-            strokeThickness: 4
+            strokeThickness: this.u(4)
         }).setOrigin(0.5);
 
         // Animação de pulso
@@ -217,7 +234,7 @@ class WorldCompleteScene extends Phaser.Scene {
 
         // Círculo de luz atrás do personagem (cor baseada no personagem)
         const glowColor = character.id === 'baixista' ? 0x00aaff : 0xffd700;
-        const glow = this.add.circle(centerX, spriteY, 60, glowColor, 0.3);
+        const glow = this.add.circle(centerX, spriteY, this.u(60), glowColor, 0.3);
         this.tweens.add({
             targets: glow,
             scale: { from: 1, to: 1.3 },
@@ -232,7 +249,7 @@ class WorldCompleteScene extends Phaser.Scene {
         GameData.applyPixelArtFilter(this, character.id);
         
         const sprite = this.add.sprite(centerX, spriteY, spriteKey);
-        sprite.setScale(4); // Escala maior para destaque
+        sprite.setScale(this.u(4)); // Escala maior para destaque
         sprite.play(animKey);
 
         // Efeito de entrada
@@ -241,7 +258,7 @@ class WorldCompleteScene extends Phaser.Scene {
         this.tweens.add({
             targets: sprite,
             alpha: 1,
-            scale: 4,
+            scale: this.u(4),
             duration: 1000,
             delay: 500,
             ease: 'Back.easeOut'
@@ -250,7 +267,7 @@ class WorldCompleteScene extends Phaser.Scene {
         // Nome do personagem abaixo
         const nameText = this.add.text(centerX, nameY, character.name.toUpperCase(), {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '18px',
+            fontSize: this.font(18),
             color: '#ffffff',
             align: 'center'
         }).setOrigin(0.5);
@@ -266,7 +283,7 @@ class WorldCompleteScene extends Phaser.Scene {
         // Instrumento
         const instrumentText = this.add.text(centerX, instrumentY, `🥁 ${character.instrument}`, {
             fontFamily: 'Arial',
-            fontSize: '14px',
+            fontSize: this.font(14),
             color: '#aaaaaa',
             align: 'center'
         }).setOrigin(0.5);
@@ -283,12 +300,12 @@ class WorldCompleteScene extends Phaser.Scene {
     createPortalReward(centerX) {
         const { height } = this.cameras.main;
         this.add.text(centerX, height * 0.20, this.worldData.celebrationMessage, {
-            fontFamily: 'Arial', fontSize: '20px', color: '#4ecdc4'
+            fontFamily: 'Arial', fontSize: this.font(20), color: '#4ecdc4'
         }).setOrigin(0.5);
-        this.add.image(centerX - 55, height * 0.43, 'family-bob').setScale(3);
-        this.add.image(centerX + 55, height * 0.36, 'portal-key').setScale(3);
+        this.add.image(centerX - this.u(55), height * 0.43, 'family-bob').setScale(this.u(3));
+        this.add.image(centerX + this.u(55), height * 0.36, 'portal-key').setScale(this.u(3));
         this.add.text(centerX, height * 0.67, 'Próxima missão: reunir a família do Bob!', {
-            fontFamily: 'Arial', fontSize: '18px', color: '#ffe78a'
+            fontFamily: 'Arial', fontSize: this.font(18), color: '#ffe78a'
         }).setOrigin(0.5);
     }
 
@@ -296,29 +313,29 @@ class WorldCompleteScene extends Phaser.Scene {
         const { height } = this.cameras.main;
         this.add.text(centerX, height * 0.20,
             this.familyComplete ? this.worldData.celebrationMessage : 'O reencontro continua!', {
-                fontFamily: 'Arial', fontSize: '20px', color: '#4ecdc4'
+                fontFamily: 'Arial', fontSize: this.font(20), color: '#4ecdc4'
             }).setOrigin(0.5);
 
         const members = [{ texture: 'family-bob', found: true }, ...GameData.BOB_FAMILY.map(f => ({
             texture: f.texture, found: this.rescuedFamily.includes(f.id)
         }))];
         members.forEach((member, index) => {
-            const sprite = this.add.image(centerX + (index - (members.length - 1) / 2) * 72,
-                height * 0.42, member.texture).setScale(2);
+            const sprite = this.add.image(centerX + (index - (members.length - 1) / 2) * this.u(72),
+                height * 0.42, member.texture).setScale(this.u(2));
             if (!member.found) sprite.setTintFill(0x333344);
-            else this.tweens.add({ targets: sprite, y: sprite.y - 8, duration: 350,
+            else this.tweens.add({ targets: sprite, y: sprite.y - this.u(8), duration: 350,
                 delay: index * 100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         });
         this.add.text(centerX, height * 0.62,
             `Familiares resgatados: ${this.rescuedFamily.length}/${GameData.BOB_FAMILY.length}`, {
-                fontFamily: 'Arial', fontSize: '18px', color: '#ffe78a'
+                fontFamily: 'Arial', fontSize: this.font(18), color: '#ffe78a'
             }).setOrigin(0.5);
         this.add.text(centerX, height * 0.72,
             this.familyComplete ? (this.endingShown ? 'A banda voltou para casa. Obrigado por reunir nossa família!'
                 : 'Juntos, podemos reabrir o portal para a banda voltar para casa!')
                 : 'Volte às fases para encontrar os familiares que ainda faltam.', {
-                fontFamily: 'Arial', fontSize: '14px', color: '#ffffff',
-                align: 'center', wordWrap: { width: 570 }
+                fontFamily: 'Arial', fontSize: this.font(14), color: '#ffffff',
+                align: 'center', wordWrap: { width: this.u(570) }
             }).setOrigin(0.5);
     }
 
@@ -331,7 +348,7 @@ class WorldCompleteScene extends Phaser.Scene {
         
         const message = this.add.text(centerX, messageY, this.worldData.celebrationMessage, {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '12px',
+            fontSize: this.font(12),
             color: '#4ecdc4',
             align: 'center'
         }).setOrigin(0.5);
@@ -347,7 +364,7 @@ class WorldCompleteScene extends Phaser.Scene {
         // Mensagem de personagem desbloqueado
         const unlockMsg = this.add.text(centerX, unlockY, '✨ NOVO PERSONAGEM DESBLOQUEADO! ✨', {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '10px',
+            fontSize: this.font(10),
             color: '#a855f7',
             align: 'center'
         }).setOrigin(0.5);
@@ -380,7 +397,7 @@ class WorldCompleteScene extends Phaser.Scene {
             const timeText = this.add.text(centerX, statsY, 
                 `Tempo Total: ${GameData.formatTime(this.totalTime)}`, {
                 fontFamily: 'Arial',
-                fontSize: '14px',
+                fontSize: this.font(14),
                 color: '#888888',
                 align: 'center'
             }).setOrigin(0.5);
@@ -402,12 +419,12 @@ class WorldCompleteScene extends Phaser.Scene {
         // Botão de continuar
         const button = this.add.container(centerX, buttonY);
         
-        const bg = this.add.rectangle(0, 0, 200, 40, 0x4ecdc4, 1);
-        bg.setStrokeStyle(2, 0xffffff);
+        const bg = this.add.rectangle(0, 0, this.u(200), this.u(40), 0x4ecdc4, 1);
+        bg.setStrokeStyle(this.u(2), 0xffffff);
         
         const text = this.add.text(0, 0, 'CONTINUAR', {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '12px',
+            fontSize: this.font(12),
             color: '#000000',
             align: 'center'
         }).setOrigin(0.5);
@@ -434,9 +451,9 @@ class WorldCompleteScene extends Phaser.Scene {
         bg.on('pointerdown', () => this.continue());
 
         // Hint de tecla
-        const hint = this.add.text(centerX, buttonY + 35, 'Pressione ENTER ou ESPAÇO', {
+        const hint = this.add.text(centerX, buttonY + this.u(35), 'Pressione ENTER ou ESPAÇO', {
             fontFamily: 'Arial',
-            fontSize: '10px',
+            fontSize: this.font(10),
             color: '#666666',
             align: 'center'
         }).setOrigin(0.5);

@@ -3,11 +3,25 @@
  * 
  * Permite escolher entre os personagens desbloqueados.
  * Acessível do WorldMap sem perder progresso.
+ * Usa 1280×704 nesta cena e restaura a resolução base ao sair.
  */
 
 class CharacterSelectScene extends Phaser.Scene {
     constructor() {
         super({ key: 'CharacterSelectScene' });
+    }
+
+    /** Escala o layout original de 640×352, incluindo fontes e contornos. */
+    u(n) {
+        return n * (this.uiScale || 1);
+    }
+
+    font(px) {
+        return `${this.u(px)}px`;
+    }
+
+    restoreGameResolution() {
+        GameConfig.UI_RESOLUTION.restore(this);
     }
 
     init(data) {
@@ -29,6 +43,9 @@ class CharacterSelectScene extends Phaser.Scene {
     }
 
     create() {
+        GameConfig.UI_RESOLUTION.apply(this);
+        this.events.once('shutdown', this.restoreGameResolution, this);
+
         const { width, height } = this.cameras.main;
         const centerX = width / 2;
         const centerY = height / 2;
@@ -70,22 +87,22 @@ class CharacterSelectScene extends Phaser.Scene {
         for (let i = 0; i < 20; i++) {
             const x = Phaser.Math.Between(0, width);
             const y = Phaser.Math.Between(0, height);
-            this.add.circle(x, y, 2, 0xffffff, 0.2);
+            this.add.circle(x, y, this.u(2), 0xffffff, 0.2);
         }
     }
 
     createTitle(centerX) {
         // Título
-        this.add.text(centerX, 40, 'SELECIONE SEU PERSONAGEM', {
+        this.add.text(centerX, this.u(40), 'SELECIONE SEU PERSONAGEM', {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '14px',
+            fontSize: this.font(14),
             color: '#ffffff'
         }).setOrigin(0.5);
         
         // Subtítulo
-        this.add.text(centerX, 65, 'Resgatar companheiros desbloqueia novos personagens!', {
+        this.add.text(centerX, this.u(65), 'Resgatar companheiros desbloqueia novos personagens!', {
             fontFamily: 'Arial',
-            fontSize: '11px',
+            fontSize: this.font(11),
             color: '#888888'
         }).setOrigin(0.5);
     }
@@ -93,15 +110,15 @@ class CharacterSelectScene extends Phaser.Scene {
     createCharacterCards(centerX, centerY) {
         this.characterCards = [];
         
-        const cardWidth = 140;
-        const cardHeight = 180;
-        const spacing = 20;
+        const cardWidth = this.u(140);
+        const cardHeight = this.u(180);
+        const spacing = this.u(20);
         const totalWidth = (this.characters.length * cardWidth) + ((this.characters.length - 1) * spacing);
         const startX = centerX - totalWidth / 2 + cardWidth / 2;
         
         this.characters.forEach((character, index) => {
             const x = startX + index * (cardWidth + spacing);
-            const y = centerY - 10;
+            const y = centerY - this.u(10);
             
             const isUnlocked = GameData.isCharacterUnlocked(character.id);
             
@@ -111,11 +128,11 @@ class CharacterSelectScene extends Phaser.Scene {
             // Fundo do card
             const cardBg = this.add.rectangle(0, 0, cardWidth, cardHeight, 
                 isUnlocked ? 0x2a2a4a : 0x1a1a2a, 1);
-            cardBg.setStrokeStyle(3, isUnlocked ? 0x4a4a6a : 0x333333);
+            cardBg.setStrokeStyle(this.u(3), isUnlocked ? 0x4a4a6a : 0x333333);
             container.add(cardBg);
             
             // Área do sprite
-            const spriteY = -40;
+            const spriteY = this.u(-40);
             
             if (isUnlocked) {
                 // Personagens que definem `showcase` (pose de vitrine) usam essa
@@ -123,7 +140,7 @@ class CharacterSelectScene extends Phaser.Scene {
                 const showcaseState = GameData.getCharacterShowcaseState(character.id);
                 const textureKey = GameData.getCharacterTextureKey(character.id, showcaseState);
                 const sprite = this.add.sprite(0, spriteY, textureKey);
-                sprite.setScale(2.5);
+                sprite.setScale(this.u(2.5));
                 container.add(sprite);
                 
                 // Guarda referência para animação
@@ -132,28 +149,28 @@ class CharacterSelectScene extends Phaser.Scene {
                 container.setData('showcaseState', showcaseState);
             } else {
                 // Silhueta (personagem bloqueado)
-                const silhouette = this.add.rectangle(0, spriteY, 50, 70, 0x333333);
+                const silhouette = this.add.rectangle(0, spriteY, this.u(50), this.u(70), 0x333333);
                 container.add(silhouette);
                 
                 // Ícone de cadeado
                 const lock = this.add.text(0, spriteY, '🔒', {
-                    fontSize: '28px'
+                    fontSize: this.font(28)
                 }).setOrigin(0.5);
                 container.add(lock);
             }
             
             // Nome do personagem
-            const nameText = this.add.text(0, 30, character.name, {
+            const nameText = this.add.text(0, this.u(30), character.name, {
                 fontFamily: '"Press Start 2P", monospace',
-                fontSize: '10px',
+                fontSize: this.font(10),
                 color: isUnlocked ? '#ffffff' : '#666666'
             }).setOrigin(0.5);
             container.add(nameText);
             
             // Instrumento
-            const instrumentText = this.add.text(0, 50, character.instrument, {
+            const instrumentText = this.add.text(0, this.u(50), character.instrument, {
                 fontFamily: 'Arial',
-                fontSize: '11px',
+                fontSize: this.font(11),
                 color: isUnlocked ? '#aaaaaa' : '#444444'
             }).setOrigin(0.5);
             container.add(instrumentText);
@@ -162,9 +179,9 @@ class CharacterSelectScene extends Phaser.Scene {
             if (!isUnlocked) {
                 const world = GameData.WORLDS.find(w => w.rescuedCharacter === character.id);
                 if (world) {
-                    const unlockText = this.add.text(0, 75, `Complete o ${world.name}`, {
+                    const unlockText = this.add.text(0, this.u(75), `Complete o ${world.name}`, {
                         fontFamily: 'Arial',
-                        fontSize: '9px',
+                        fontSize: this.font(9),
                         color: '#666666',
                         align: 'center'
                     }).setOrigin(0.5);
@@ -185,30 +202,30 @@ class CharacterSelectScene extends Phaser.Scene {
 
     createControls(centerX, height) {
         // Painel inferior
-        const panelY = height - 40;
+        const panelY = height - this.u(40);
         
-        this.add.rectangle(centerX, panelY, 500, 50, 0x000000, 0.7)
-            .setStrokeStyle(2, 0x444444);
+        this.add.rectangle(centerX, panelY, this.u(500), this.u(50), 0x000000, 0.7)
+            .setStrokeStyle(this.u(2), 0x444444);
         
         // Detecta mobile
         const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
         
         // Instruções
-        this.add.text(centerX - 150, panelY, '← →  Navegar', {
+        this.add.text(centerX - this.u(150), panelY, '← →  Navegar', {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '10px',
+            fontSize: this.font(10),
             color: '#ffff00'
         }).setOrigin(0.5);
         
-        this.add.text(centerX + 50, panelY, isMobile ? 'O  Confirmar' : 'ENTER  Confirmar', {
+        this.add.text(centerX + this.u(50), panelY, isMobile ? 'O  Confirmar' : 'ENTER  Confirmar', {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '10px',
+            fontSize: this.font(10),
             color: '#00ff00'
         }).setOrigin(0.5);
         
-        this.add.text(centerX + 200, panelY, isMobile ? 'X  Voltar' : 'ESC  Voltar', {
+        this.add.text(centerX + this.u(200), panelY, isMobile ? 'X  Voltar' : 'ESC  Voltar', {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '10px',
+            fontSize: this.font(10),
             color: '#ff6666'
         }).setOrigin(0.5);
     }
@@ -293,7 +310,7 @@ class CharacterSelectScene extends Phaser.Scene {
             
             // Cor da borda
             card.cardBg.setStrokeStyle(
-                isSelected ? 4 : 3,
+                this.u(isSelected ? 4 : 3),
                 isSelected ? 0xffffff : baseColor
             );
             
@@ -316,7 +333,7 @@ class CharacterSelectScene extends Phaser.Scene {
             // Shake no card bloqueado
             this.tweens.add({
                 targets: selectedCard.container,
-                x: selectedCard.container.x + 5,
+                x: selectedCard.container.x + this.u(5),
                 duration: 50,
                 yoyo: true,
                 repeat: 3

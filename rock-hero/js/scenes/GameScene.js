@@ -79,6 +79,7 @@ class GameScene extends Phaser.Scene {
         // O auto-loader carrega `puppet` como imagem única (nome sem -Nfps).
         if (level?.features?.puppeteerBoss) {
             this._loadSheetIfMissing('puppet-sheet', 'assets/spritesheets/puppet.png', 32, 32);
+            this._loadSheetIfMissing('red-puppet-sheet', 'assets/spritesheets/red-puppet.png', 32, 32);
             this._loadSheetIfMissing('puppeteer-hand-markers', 'assets/spritesheets/mao-2frames.png', 32, 32);
             this._loadImageIfMissing('puppeteer-bob', 'assets/spritesheets/bob com linguinha de fora.png');
         }

@@ -191,19 +191,22 @@ class EnemyManager {
      * Boneco do chefe do Mundo 4: sai da mão em queda livre e, ao tocar o
      * chão, persegue e salta para alcançar o jogador. `gravityY` soma-se à gravidade do mundo.
      */
-    spawnPuppet(x, y, vx, vy, speed, gravityY = 0) {
+    spawnPuppet(x, y, vx, vy, speed, gravityY = 0, red = false) {
         const scene = this.scene;
         const cfg = GC.PUPPETEER_BOSS;
-        if (!scene.anims.exists('puppet-dance')) {
+        // Lançamento mirado (flash vermelho) usa red-puppet; o aleatório, puppet.
+        const sheetKey = red ? 'red-puppet-sheet' : 'puppet-sheet';
+        const animKey = red ? 'red-puppet-dance' : 'puppet-dance';
+        if (!scene.anims.exists(animKey)) {
             scene.anims.create({
-                key: 'puppet-dance',
-                frames: scene.anims.generateFrameNumbers('puppet-sheet', { start: 0, end: 6 }),
+                key: animKey,
+                frames: scene.anims.generateFrameNumbers(sheetKey, { start: 0, end: 6 }),
                 frameRate: cfg.PUPPET_ANIM_FPS,
                 repeat: -1
             });
         }
 
-        const puppet = scene.physics.add.sprite(x, y, 'puppet-sheet', 0);
+        const puppet = scene.physics.add.sprite(x, y, sheetKey, 0);
         // O grupo reaplica seus defaults (velocidade, gravidade, bounds) no add;
         // por isso a configuração do corpo vem depois.
         this.enemies.add(puppet);
@@ -213,7 +216,7 @@ class EnemyManager {
         puppet.body.setCollideWorldBounds(true);
         puppet.body.setGravityY(gravityY);
         puppet.setVelocity(vx, vy);
-        puppet.anims.play('puppet-dance');
+        puppet.anims.play(animKey);
 
         this._puppetSeq = (this._puppetSeq || 0) + 1;
         puppet.patrolData = {

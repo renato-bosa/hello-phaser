@@ -161,7 +161,7 @@ class PuppeteerBossManager {
         this.scene.enemyManager.spawnPuppet(
             spawnX, spawnY,
             Math.cos(angle) * launchSpeed, Math.sin(angle) * launchSpeed,
-            cfg.PUPPET_SPEED * (1 + jitter), gravityY
+            cfg.PUPPET_SPEED * (1 + jitter), gravityY, aimed
         );
 
         this._flashHand(hand,

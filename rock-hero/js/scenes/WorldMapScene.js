@@ -604,6 +604,8 @@ class WorldMapScene extends Phaser.Scene {
         
         // Triângulo indicador
         const arrow = this.add.triangle(0, 0, 0, 0, this.u(10), this.u(-15), this.u(-10), this.u(-15), 0xff0000);
+        // Os vértices já estão centrados em X=0; a origem padrão recuaria meia largura.
+        arrow.setOrigin(0, 0.5);
         arrow.setStrokeStyle(this.u(2), 0xffffff);
         this.cursor.add(arrow);
 

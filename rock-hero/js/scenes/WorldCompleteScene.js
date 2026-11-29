@@ -496,6 +496,7 @@ class WorldCompleteScene extends Phaser.Scene {
 
         // Mostra tela de escolha de personagem antes de seguir
         this.scene.start('CharacterSelectScene', {
+            initialCharacterId: this.worldData.rescuedCharacter,
             returnTo: 'WorldMapScene',
             returnData: { worldId, levelIndex }
         });

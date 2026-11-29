@@ -32,9 +32,12 @@ class CharacterSelectScene extends Phaser.Scene {
             levelIndex: data?.levelIndex
         };
         
-        // Personagem atualmente selecionado
+        // O resgate pode sugerir o destaque inicial; só a confirmação salva a troca.
         this.selectedIndex = 0;
         this.selectedCharacterId = GameData.loadSelectedCharacter();
+        if (data?.initialCharacterId && GameData.isCharacterUnlocked(data.initialCharacterId)) {
+            this.selectedCharacterId = data.initialCharacterId;
+        }
     }
 
     preload() {

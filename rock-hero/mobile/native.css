@@ -1,0 +1,25 @@
+/* Só é incluído no pacote Android. O botão web não controla as barras nativas. */
+#fullscreen-toggle { display: none !important; }
+
+:root {
+    --game-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --game-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+    --game-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --game-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+#game-container {
+    position: absolute;
+    top: var(--game-safe-top);
+    left: var(--game-safe-left);
+    width: calc(100% - var(--game-safe-left) - var(--game-safe-right));
+    height: calc(100% - var(--game-safe-top) - var(--game-safe-bottom));
+}
+
+#dpad-container { left: calc(20px + var(--game-safe-left)); bottom: calc(30px + var(--game-safe-bottom)); }
+#btn-jump { right: calc(20px + var(--game-safe-right)); bottom: calc(30px + var(--game-safe-bottom)); }
+#btn-back { right: calc(30px + var(--game-safe-right)); bottom: calc(140px + var(--game-safe-bottom)); }
+
+@media (max-width: 480px) {
+    #btn-back { right: calc(25px + var(--game-safe-right)); bottom: calc(115px + var(--game-safe-bottom)); }
+}

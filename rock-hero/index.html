@@ -426,6 +426,17 @@
             // Rastreamento de toques ativos por botão
             const activeTouches = new Map();
 
+            // Evita controles presos ao trocar de aplicativo durante um toque.
+            window.resetVirtualControls = () => {
+                activeTouches.clear();
+                Object.keys(window.virtualControls).forEach(key => { window.virtualControls[key] = false; });
+                Object.values(buttons).forEach(element => element.classList.remove('active'));
+            };
+            window.addEventListener('blur', window.resetVirtualControls);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) window.resetVirtualControls();
+            });
+
             // Função para ativar controle
             function activateControl(control, element) {
                 if (control === 'jump') {

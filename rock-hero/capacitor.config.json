@@ -1,0 +1,16 @@
+{
+  "appId": "br.com.fungames.thelostband",
+  "appName": "The Lost Band",
+  "webDir": "dist",
+  "backgroundColor": "#1a1a2e",
+  "android": {
+    "backgroundColor": "#1a1a2e",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "insetsHandling": "css"
+    }
+  }
+}

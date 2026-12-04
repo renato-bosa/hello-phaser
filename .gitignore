@@ -1,1 +1,7 @@
 rock-hero/assets/mp3/boss-fight.wav
+/.tools/
+**/node_modules/
+/rock-hero/dist/
+**/*.jks
+**/*.keystore
+**/keystore.properties

@@ -70,6 +70,34 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 O APK de debug é assinado automaticamente com uma chave de desenvolvimento e serve
 para testes locais. Ele não é o pacote final de publicação.
 
+## Teclado no emulador Windows
+
+No Android Emulator **37.3.10**, com o AVD Android 16 deste projeto, a opção
+**Enforce keycode forwarding** impediu que as setas físicas chegassem ao jogo.
+Para testar com o teclado, abra **… → Settings → General** e use:
+
+- **Send keyboard shortcuts to:** `Emulator controls (default)`.
+- **Enforce keycode forwarding:** desativado.
+
+Feche as configurações e clique dentro da tela do jogo para dar foco ao Android.
+A barra lateral do emulador também recebe foco e pode consumir as teclas.
+
+| Ação | Tecla no emulador |
+| --- | --- |
+| Andar / navegar | Setas |
+| Pular | Espaço |
+| Confirmar menus | Enter |
+| Voltar / pausar | Ctrl + Backspace, botão Voltar do emulador ou X virtual |
+
+**Esc não é encaminhado corretamente nessa configuração.** Ctrl + Backspace
+aciona o Voltar nativo do Android, que o aplicativo já integra à navegação do jogo.
+Enter não está associado ao pulo durante a fase. Essas opções são do emulador;
+não alteram os controles virtuais do aplicativo nem o teclado da versão web.
+
+O jogo ainda não tem integração dedicada com gamepads. Validar teclado não valida
+joystick: suporte a botões, D-pad e eixos analógicos requer implementação e teste
+com controle físico, inclusive conexão/desconexão durante o jogo.
+
 ## Atualizar o jogo
 
 Depois de mudar código, mapas, músicas ou sprites, rode `npm run android:sync`
